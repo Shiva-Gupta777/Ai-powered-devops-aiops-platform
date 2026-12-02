@@ -83,3 +83,51 @@ jobs:
       - name: Validate Python syntax
         run: python -m compileall -q .
         working-directory: backend
+
+
+  build-and-push-ecr:
+    name: Build and Push Images to AWS ECR
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    needs:
+      - customer-frontend
+      - admin-frontend
+      - backend
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: ap-south-1
+      AWS_ACCOUNT_ID: "897126535448"
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::897126535448:role/GitHubActionsECRPushRole
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and Push Customer Frontend
+        run: |
+          docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-frontend:${GITHUB_SHA} -f frontend/Dockerfile ./frontend
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-frontend:${GITHUB_SHA}
+
+      - name: Build and Push Admin Frontend
+        run: |
+          docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-admin:${GITHUB_SHA} -f admin-frontend/Dockerfile ./admin-frontend
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-admin:${GITHUB_SHA}
+
+      - name: Build and Push Backend
+        run: |
+          docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-backend:${GITHUB_SHA} -f backend/Dockerfile ./backend
+          docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/ecommerce-backend:${GITHUB_SHA}
