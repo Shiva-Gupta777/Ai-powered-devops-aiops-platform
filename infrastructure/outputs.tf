@@ -1,36 +1,30 @@
+
 output "vpc_id" {
   description = "ID of the created VPC"
-  value       = aws_vpc.main.id
+  value       = module.networking.vpc_id
 }
 
 output "vpc_cidr" {
   description = "CIDR block of the created VPC"
-  value       = aws_vpc.main.cidr_block
+  value       = module.networking.vpc_cidr
 }
-
 
 output "alb_security_group_id" {
   description = "Security Group ID for Application Load Balancer"
-  value       = aws_security_group.alb.id
+  value       = module.security.alb_security_group_id
 }
 
 output "app_security_group_id" {
   description = "Security Group ID for application"
-  value       = aws_security_group.app.id
+  value       = module.security.app_security_group_id
 }
 
 output "postgres_security_group_id" {
   description = "Security Group ID for PostgreSQL"
-  value       = aws_security_group.postgres.id
+  value       = module.security.postgres_security_group_id
 }
 
 output "redis_security_group_id" {
   description = "Security Group ID for Redis"
-  value       = aws_security_group.redis.id
+  value       = module.security.redis_security_group_id
 }
-
-
-
-
-
-
