@@ -13,46 +13,46 @@ resource "aws_vpc" "main" {
 
 resource "aws_subnet" "public_1" {
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.1.0/24"
-  availability_zone       = "ap-south-1a"
+  cidr_block              = var.public_subnet_cidrs[0]
+  availability_zone       = var.availability_zones[0]
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "ecommerce-public-subnet-1"
+    Name = "${var.project_name}-public-subnet-1"
     Type = "public"
   }
 }
 
 resource "aws_subnet" "public_2" {
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.2.0/24"
-  availability_zone       = "ap-south-1b"
+  cidr_block              = var.public_subnet_cidrs[1]
+  availability_zone       = var.availability_zones[1]
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "ecommerce-public-subnet-2"
+    Name = "${var.project_name}-public-subnet-2"
     Type = "public"
   }
 }
 
 resource "aws_subnet" "private_1" {
   vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.11.0/24"
-  availability_zone = "ap-south-1a"
+  cidr_block        = var.private_subnet_cidrs[0]
+  availability_zone = var.availability_zones[0]
 
   tags = {
-    Name = "ecommerce-private-subnet-1"
+    Name = "${var.project_name}-private-subnet-1"
     Type = "private"
   }
 }
 
 resource "aws_subnet" "private_2" {
   vpc_id            = aws_vpc.main.id
-  cidr_block        = "10.0.12.0/24"
-  availability_zone = "ap-south-1b"
+  cidr_block        = var.private_subnet_cidrs[1]
+  availability_zone = var.availability_zones[1]
 
   tags = {
-    Name = "ecommerce-private-subnet-2"
+    Name = "${var.project_name}-private-subnet-2"
     Type = "private"
   }
 }
@@ -61,7 +61,7 @@ resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "ecommerce-dev-igw"
+    Name = "${var.project_name}-${var.environment}-igw"
   }
 }
 
@@ -74,7 +74,7 @@ resource "aws_route_table" "public" {
   }
 
   tags = {
-    Name = "ecommerce-dev-public-rt"
+    Name = "${var.project_name}-${var.environment}-public-rt"
   }
 }
 
@@ -92,7 +92,7 @@ resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "ecommerce-dev-private-rt"
+    Name = "${var.project_name}-${var.environment}-private-rt"
   }
 }
 
