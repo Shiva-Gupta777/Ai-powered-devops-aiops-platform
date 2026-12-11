@@ -1,4 +1,3 @@
-
 output "vpc_id" {
   description = "ID of the created VPC"
   value       = module.networking.vpc_id
@@ -7,6 +6,16 @@ output "vpc_id" {
 output "vpc_cidr" {
   description = "CIDR block of the created VPC"
   value       = module.networking.vpc_cidr
+}
+
+output "public_subnet_ids" {
+  description = "IDs of public subnets"
+  value       = module.networking.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "IDs of private subnets"
+  value       = module.networking.private_subnet_ids
 }
 
 output "alb_security_group_id" {
