@@ -1,0 +1,38 @@
+
+name: Verify GitHub OIDC Subject
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-oidc:
+    name: Verify Dev Environment OIDC
+    runs-on: ubuntu-latest
+
+    environment: dev
+
+    steps:
+      - name: Inspect OIDC Claims
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken("sts.amazonaws.com");
+
+            const payload = JSON.parse(
+              Buffer.from(token.split(".")[1], "base64url").toString()
+            );
+
+            console.log("OIDC Subject:", payload.sub);
+            console.log("OIDC Audience:", payload.aud);
+
+            if (payload.aud !== "sts.amazonaws.com") {
+              throw new Error("Unexpected OIDC audience");
+            }
+
+            if (!payload.sub.endsWith(":environment:dev")) {
+              throw new Error("Unexpected OIDC subject for dev environment");
+            }
