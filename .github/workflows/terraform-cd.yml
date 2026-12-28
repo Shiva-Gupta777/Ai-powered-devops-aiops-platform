@@ -2,6 +2,12 @@ name: Terraform Dev Deployment - Initial Test
 
 on:
   workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply the reviewed Dev Terraform plan"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,3 +55,7 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -input=false -no-color -out=tfplan
 
+
+      - name: Terraform Apply
+        if: ${{ inputs.apply }}
+        run: terraform apply -input=false -auto-approve tfplan
